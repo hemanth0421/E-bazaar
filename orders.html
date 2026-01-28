@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - ECommerce</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-content">
+      <div class="logo">
+        <a href="index.html">
+          <img src="assets/logo.png" alt="E-Bazaar">
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <div id="nav-auth">
+          <a href="signup.html" class="btn btn-secondary">Sign Up</a>
+          <a href="login.html" class="btn btn-primary">Log In</a>
+        </div>
+
+        <div id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Products</a>
+          <a href="cart.html" class="nav-link cart-link">
+            🛒
+            <span class="cart-badge" id="cart-count">0</span>
+          </a>
+          <a href="orders.html" class="nav-link">Profile</a>
+          <button id="logout-btn" class="nav-link logout-link">Logout</button>
+        </div>
+        <button id="themeToggle" class="theme-toggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="page-title">
+      <h2>My Profile</h2>
+    </div>
+
+    <!-- User Profile Section -->
+    <div class="profile-section">
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <div class="avatar-circle">
+            <span id="user-initials">U</span>
+          </div>
+        </div>
+        <div class="profile-info">
+          <h3 id="user-name">Loading...</h3>
+          <p id="user-email">Loading...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-title" style="margin-top: 40px;">
+      <h2>My Orders</h2>
+    </div>
+
+    <div id="orders-container" class="orders-container">
+      <div class="loading">Loading your orders...</div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2024 ECommerce Hackathon. Built with Firebase.</p>
+  </footer>
+
+  <!-- Review Modal -->
+  <div id="review-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3>Leave a Review</h3>
+      <form id="review-form">
+        <div class="form-group">
+          <label for="rating">Rating (1-5 stars)</label>
+          <select id="rating" name="rating" required>
+            <option value="">Select rating</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Terrible</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="comment">Your Review</label>
+          <textarea id="comment" name="comment" rows="4" placeholder="Share your experience..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div id="tracking-modal" class="modal" style="display: none;">
+    <div class="modal-content tracking-modal-content">
+      <span class="close" id="tracking-close">&times;</span>
+      <h3>Order Tracking</h3>
+
+      <div class="tracking-header">
+        <div class="tracking-order-id">Order #<span id="tracking-order-id"></span></div>
+        <div class="tracking-status-badge">
+          <span id="tracking-current-status"></span>
+        </div>
+      </div>
+
+      <div class="tracking-timeline" id="tracking-timeline">
+        <!-- Timeline will be dynamically generated -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getUserOrders } from './js/checkout.js';
+    import { getOrderReviews, addReview } from './js/reviews.js';
+    import { updateNavbar, formatPrice, formatDate, showNotification } from './js/ui.js';
+    import { getCurrentUser } from './js/auth.js';
+    import { getCart } from './js/cart.js';
+    import './js/theme.js';
+
+    updateNavbar();
+
+    import { onUserStateChange } from './js/auth.js';
+
+    onUserStateChange(user => {
+      if (!user) {
+        window.location.href = 'login.html';
+      } else {
+        // User is authenticated, display profile and load orders
+        console.log('User authenticated, loading profile and orders...');
+        displayUserProfile(user);
+        loadOrders();
+      }
+    });
+
+    // Display user profile information
+    function displayUserProfile(user) {
+      const email = user.email || 'user@example.com';
+      const username = email.split('@')[0];
+
+      // Get initials from email
+      const initials = username.substring(0, 2).toUpperCase();
+
+      // Update profile elements
+      document.getElementById('user-name').textContent = username;
+      document.getElementById('user-email').textContent = email;
+      document.getElementById('user-initials').textContent = initials;
+    }
+
+
+    const modal = document.getElementById('review-modal');
+    const closeBtn = document.querySelector('.close');
+    let currentOrderId = null;
+
+    closeBtn.addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    async function loadOrders() {
+      console.log('loadOrders() function called');
+      const container = document.getElementById('orders-container');
+      container.innerHTML = '<p class="loading">Loading orders...</p>';
+
+      const orders = await getUserOrders();
+      console.log('Orders loaded:', orders.length, orders);
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="no-products">No orders yet. <a href="index.html">Start shopping!</a></p>';
+        return;
+      }
+
+      container.innerHTML = orders.map(order => `
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <p class="order-id">Order #${order.id.substring(0, 8)}</p>
+              <p class="order-date">${formatDate(order.createdAt)}</p>
+            </div>
+            <div class="order-status">
+              <span class="status-badge status-${order.status}" onclick="showTracking('${order.id}', '${order.status}')" style="cursor: pointer;" title="Click to view tracking">
+                ${order.status.toUpperCase()}
+              </span>
+            </div>
+          </div>
+
+          <div class="order-items">
+            <h4>Items:</h4>
+            ${order.items.map(item => `
+              <div class="order-item">
+                <span>${item.name} x${item.quantity}</span>
+                <span>${formatPrice(item.price * item.quantity)}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="order-footer">
+            <div class="order-total">
+              <strong>Total: ${formatPrice(order.totalPrice)}</strong>
+            </div>
+            <button class="btn btn-secondary review-btn" data-order-id="${order.id}">Write Review</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Add review button listeners
+      document.querySelectorAll('.review-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          currentOrderId = e.target.dataset.orderId;
+          modal.style.display = 'block';
+        });
+      });
+    }
+
+    // Handle review submission
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const rating = parseInt(document.getElementById('rating').value);
+      const comment = document.getElementById('comment').value;
+
+      try {
+        await addReview(currentOrderId, rating, comment);
+        showNotification('Review submitted! Thank you!', 'success');
+        modal.style.display = 'none';
+        document.getElementById('review-form').reset();
+        loadOrders();
+      } catch (error) {
+        showNotification(error.message, 'error');
+      }
+    });
+
+    // Theme toggle
+    const toggle = document.getElementById("themeToggle");
+    toggle.onclick = () => {
+      document.body.classList.toggle("dark");
+      toggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    };
+
+    // Update cart count badge
+    function updateCartCount() {
+      const cart = getCart();
+      const cartCount = document.getElementById('cart-count');
+      if (cartCount) {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCount.textContent = totalItems;
+        cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
+      }
+    }
+    updateCartCount();
+
+    // Order Tracking Modal
+    const trackingModal = document.getElementById('tracking-modal');
+    const trackingClose = document.getElementById('tracking-close');
+
+    trackingClose.addEventListener('click', () => {
+      trackingModal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target === trackingModal) {
+        trackingModal.style.display = 'none';
+      }
+    });
+
+    window.showTracking = function (orderId, status) {
+      document.getElementById('tracking-order-id').textContent = orderId.substring(0, 8);
+      document.getElementById('tracking-current-status').textContent = status.toUpperCase();
+
+      // Generate timeline based on status
+      const timeline = generateTimeline(status);
+      document.getElementById('tracking-timeline').innerHTML = timeline;
+
+      trackingModal.style.display = 'flex';
+    };
+
+    function generateTimeline(currentStatus) {
+      const stages = [
+        {
+          id: 'confirmed',
+          title: 'Order Confirmed',
+          date: 'Mon, 12th Jan \'26',
+          description: 'Your Order has been placed.',
+          details: [
+            'Seller has processed your order.',
+            'Your item has been picked up by delivery partner.'
+          ]
+        },
+        {
+          id: 'shipped',
+          title: 'Shipped',
+          date: 'Tue, 13th Jan \'26',
+          description: 'Your item has been shipped.',
+          details: [
+            'Ekart Logistics - FMPP3677637319',
+            'Your item has been received in the hub nearest to you.'
+          ]
+        },
+        {
+          id: 'out_for_delivery',
+          title: 'Out For Delivery',
+          date: 'Thu, 15th Jan \'26',
+          description: 'Your item is out for delivery.',
+          details: []
+        },
+        {
+          id: 'delivered',
+          title: 'Delivered',
+          date: 'Thu, 15th Jan \'26',
+          description: 'Your item has been delivered.',
+          details: []
+        }
+      ];
+
+      // Determine which stages are completed
+      const statusOrder = ['pending', 'processing', 'shipped', 'delivered'];
+      const currentIndex = statusOrder.indexOf(currentStatus);
+
+      // Map statuses to stages
+      const stageMapping = {
+        'pending': 0,
+        'processing': 1,
+        'shipped': 2,
+        'delivered': 3
+      };
+
+      const completedStageIndex = stageMapping[currentStatus] || 0;
+
+      return stages.map((stage, index) => {
+        const isCompleted = index <= completedStageIndex;
+        return `
+          <div class="timeline-item ${isCompleted ? 'completed' : ''}">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">${stage.title}</div>
+              <div class="timeline-date">${stage.date}</div>
+              <div class="timeline-description">${stage.description}</div>
+              ${stage.details.length > 0 ? `
+                <div class="timeline-details">
+                  ${stage.details.map(detail => `<div>${detail}</div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Make openReviewModal global
+    window.openReviewModal = function (orderId) {
+      currentOrderId = orderId;
+      modal.style.display = 'flex';
+    };
+  </script>
+</body>
+
+</html>

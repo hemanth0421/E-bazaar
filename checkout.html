@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - ECommerce</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/payment-gateway.css">
+  <link rel="stylesheet" href="css/success-animation.css">
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-content">
+      <div class="logo">
+        <a href="index.html">
+          <img src="assets/logo.png" alt="E-Bazaar">
+        </a>
+      </div>
+
+      <div class="nav-right">
+        <div id="nav-auth">
+          <a href="signup.html" class="btn btn-secondary">Sign Up</a>
+          <a href="login.html" class="btn btn-primary">Log In</a>
+        </div>
+
+        <div id="nav-user" style="display: none;">
+          <a href="index.html" class="nav-link">Products</a>
+          <a href="cart.html" class="nav-link cart-link">
+            🛒
+            <span class="cart-badge" id="cart-count">0</span>
+          </a>
+          <a href="orders.html" class="nav-link">Profile</a>
+          <button id="logout-btn" class="nav-link logout-link">Logout</button>
+        </div>
+        <button id="themeToggle" class="theme-toggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="page-title">
+      <h2>Checkout</h2>
+    </div>
+
+    <div class="checkout-container">
+      <div class="checkout-form">
+        <h3>Shipping Information</h3>
+
+        <!-- Saved Addresses Section -->
+        <div id="saved-addresses-section" style="display: none;">
+          <div class="saved-addresses-header">
+            <h4>Saved Addresses</h4>
+            <button type="button" id="add-new-address-btn" class="btn btn-outline">+ Add New Address</button>
+          </div>
+          <div id="saved-addresses-list" class="saved-addresses-list"></div>
+        </div>
+
+        <form id="checkout-form">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" required>
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Street Address</label>
+            <input type="text" id="address" name="address" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" required>
+            </div>
+
+            <div class="form-group">
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" required>
+            </div>
+
+            <div class="form-group">
+              <label for="zip">Zip Code</label>
+              <input type="text" id="zip" name="zip" required>
+            </div>
+          </div>
+
+          <h3 style="margin-top: 30px;">Payment Method</h3>
+          <p class="note">Select your preferred payment method</p>
+
+          <div class="payment-methods">
+            <label class="payment-method-card">
+              <input type="radio" name="paymentMethod" value="gpay" required>
+              <div class="payment-method-content">
+                <div class="payment-icon">📱</div>
+                <div class="payment-details">
+                  <strong>Google Pay</strong>
+                  <span>Pay using UPI</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="payment-method-card">
+              <input type="radio" name="paymentMethod" value="netbanking" required>
+              <div class="payment-method-content">
+                <div class="payment-icon">🏦</div>
+                <div class="payment-details">
+                  <strong>Net Banking</strong>
+                  <span>Pay via your bank</span>
+                </div>
+              </div>
+            </label>
+
+            <label class="payment-method-card">
+              <input type="radio" name="paymentMethod" value="card" required>
+              <div class="payment-method-content">
+                <div class="payment-icon">💳</div>
+                <div class="payment-details">
+                  <strong>Debit/Credit Card</strong>
+                  <span>Visa, Mastercard, RuPay</span>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- GPay Details -->
+          <div id="gpay-details" class="payment-details-section" style="display: none;">
+            <div class="form-group">
+              <label for="upiId">UPI ID</label>
+              <input type="text" id="upiId" name="upiId" placeholder="yourname@paytm">
+            </div>
+          </div>
+
+          <!-- Net Banking Details -->
+          <div id="netbanking-details" class="payment-details-section" style="display: none;">
+            <div class="form-group">
+              <label for="bankName">Select Bank</label>
+              <select id="bankName" name="bankName">
+                <option value="">Choose your bank</option>
+                <option value="sbi">State Bank of India</option>
+                <option value="hdfc">HDFC Bank</option>
+                <option value="icici">ICICI Bank</option>
+                <option value="axis">Axis Bank</option>
+                <option value="kotak">Kotak Mahindra Bank</option>
+                <option value="pnb">Punjab National Bank</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Card Details -->
+          <div id="card-details" class="payment-details-section" style="display: none;">
+            <p class="note">For demo: Use card 4242 4242 4242 4242, any future expiry, any CVC</p>
+
+            <div class="form-group">
+              <label for="cardName">Name on Card</label>
+              <input type="text" id="cardName" name="cardName">
+            </div>
+
+            <div class="form-group">
+              <label for="cardNumber">Card Number</label>
+              <input type="text" id="cardNumber" name="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="expiry">Expiry Date</label>
+                <input type="text" id="expiry" name="expiry" placeholder="MM/YY" maxlength="5">
+              </div>
+
+              <div class="form-group">
+                <label for="cvc">CVV</label>
+                <input type="text" id="cvc" name="cvc" placeholder="123" maxlength="3">
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Address Option -->
+          <div class="form-group" style="margin-top: 20px;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="save-address" name="saveAddress">
+              <span>Save this address for future orders</span>
+            </label>
+            <label class="checkbox-label" style="margin-left: 20px;">
+              <input type="checkbox" id="set-default" name="setDefault">
+              <span>Set as default address</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 20px;">Place Order</button>
+        </form>
+      </div>
+
+      <div class="checkout-summary">
+        <h3>Order Summary</h3>
+        <div id="order-items"></div>
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span id="subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping:</span>
+          <span>$10.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total:</span>
+          <span id="total">$10.00</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2024 ECommerce Hackathon. Built with Firebase.</p>
+  </footer>
+
+  <script type="module">
+    import { getCart } from './js/cart.js';
+    import { createOrder } from './js/checkout.js';
+    import { updateNavbar, formatPrice, showNotification, validateForm } from './js/ui.js';
+    import { getCurrentUser } from './js/auth.js';
+    import './js/theme.js';
+    import { getAddresses, saveAddress, setDefaultAddress } from './js/addresses.js';
+
+    updateNavbar();
+
+    // Check auth
+    import { onUserStateChange } from './js/auth.js';
+
+    onUserStateChange(user => {
+      if (!user) {
+        window.location.href = 'login.html';
+      } else {
+        // Load addresses after user is authenticated
+        loadSavedAddresses();
+      }
+    });
+
+    // Load and display saved addresses
+    async function loadSavedAddresses() {
+      try {
+        const addresses = await getAddresses();
+        console.log('Loaded addresses:', addresses);
+
+        const section = document.getElementById('saved-addresses-section');
+        const list = document.getElementById('saved-addresses-list');
+
+        if (addresses && addresses.length > 0) {
+          section.style.display = 'block';
+          list.innerHTML = addresses.map(addr => `
+            <div class="address-card ${addr.isDefault ? 'default' : ''}" data-id="${addr.id}">
+              <div class="address-card-header">
+                <input type="radio" name="selected-address" value="${addr.id}" ${addr.isDefault ? 'checked' : ''}>
+                <div class="address-info">
+                  <strong>${addr.firstName} ${addr.lastName}</strong>
+                  ${addr.isDefault ? '<span class="default-badge">Default</span>' : ''}
+                </div>
+              </div>
+              <div class="address-details">
+                <p>${addr.address}</p>
+                <p>${addr.city}, ${addr.state} ${addr.zip}</p>
+                <p>Phone: ${addr.phone}</p>
+              </div>
+              <div class="address-actions">
+                <button type="button" class="btn-use-address" data-id="${addr.id}">Use This Address</button>
+                ${!addr.isDefault ? `<button type="button" class="btn-set-default" data-id="${addr.id}">Set as Default</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+
+          // Add event listeners for address selection
+          document.querySelectorAll('.btn-use-address').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              const addressId = e.target.dataset.id;
+              const address = addresses.find(a => a.id === addressId);
+              fillFormWithAddress(address);
+              showNotification('Address loaded!', 'success');
+            });
+          });
+
+          // Add event listeners for set default
+          document.querySelectorAll('.btn-set-default').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+              const addressId = e.target.dataset.id;
+              await setDefaultAddress(addressId);
+              showNotification('Default address updated!', 'success');
+              loadSavedAddresses();
+            });
+          });
+
+          // Auto-fill with default address if exists
+          const defaultAddr = addresses.find(a => a.isDefault);
+          if (defaultAddr) {
+            fillFormWithAddress(defaultAddr);
+            console.log('Auto-filled with default address');
+          }
+        } else {
+          console.log('No saved addresses found');
+          section.style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error loading addresses:', error);
+      }
+    }
+
+    // Fill form with address data
+    function fillFormWithAddress(address) {
+      document.getElementById('firstName').value = address.firstName || '';
+      document.getElementById('lastName').value = address.lastName || '';
+      document.getElementById('phone').value = address.phone || '';
+      document.getElementById('address').value = address.address || '';
+      document.getElementById('city').value = address.city || '';
+      document.getElementById('state').value = address.state || '';
+      document.getElementById('zip').value = address.zip || '';
+    }
+
+    // Add new address button handler
+    document.getElementById('add-new-address-btn')?.addEventListener('click', () => {
+      document.getElementById('checkout-form').reset();
+      document.querySelectorAll('input[name="selected-address"]').forEach(radio => radio.checked = false);
+    });
+
+
+    function displayCartSummary() {
+      const cart = getCart();
+      const itemsDiv = document.getElementById('order-items');
+
+      itemsDiv.innerHTML = cart.map(item => `
+        <div class="summary-item">
+          <span>${item.name} x${item.quantity}</span>
+          <span>${formatPrice(item.price * item.quantity)}</span>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const total = subtotal + 10;
+      document.getElementById('subtotal').textContent = formatPrice(subtotal);
+      document.getElementById('total').textContent = formatPrice(total);
+    }
+
+    displayCartSummary();
+
+    // Payment method selection handling
+    const paymentMethods = document.querySelectorAll('input[name="paymentMethod"]');
+    const gpayDetails = document.getElementById('gpay-details');
+    const netbankingDetails = document.getElementById('netbanking-details');
+    const cardDetails = document.getElementById('card-details');
+
+    paymentMethods.forEach(method => {
+      method.addEventListener('change', (e) => {
+        // Hide all payment details
+        gpayDetails.style.display = 'none';
+        netbankingDetails.style.display = 'none';
+        cardDetails.style.display = 'none';
+
+        // Show selected payment details
+        const selectedMethod = e.target.value;
+        if (selectedMethod === 'gpay') {
+          gpayDetails.style.display = 'block';
+          // Make UPI ID required
+          document.getElementById('upiId').required = true;
+          document.getElementById('bankName').required = false;
+          document.getElementById('cardNumber').required = false;
+        } else if (selectedMethod === 'netbanking') {
+          netbankingDetails.style.display = 'block';
+          // Make bank name required
+          document.getElementById('bankName').required = true;
+          document.getElementById('upiId').required = false;
+          document.getElementById('cardNumber').required = false;
+        } else if (selectedMethod === 'card') {
+          cardDetails.style.display = 'block';
+          // Make card details required
+          document.getElementById('cardNumber').required = true;
+          document.getElementById('cardName').required = true;
+          document.getElementById('expiry').required = true;
+          document.getElementById('cvc').required = true;
+          document.getElementById('upiId').required = false;
+          document.getElementById('bankName').required = false;
+        }
+      });
+    });
+
+    // Card number formatting
+    document.getElementById('cardNumber')?.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\s/g, '');
+      let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+      e.target.value = formattedValue;
+    });
+
+    // Expiry date formatting
+    document.getElementById('expiry')?.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+      }
+      e.target.value = value;
+    });
+
+    // Simulated Payment Gateway with automatic stock validation
+    async function showPaymentGateway(paymentMethod, paymentDetails, onSuccess) {
+      // Get cart to check stock
+      const cart = getCart();
+
+      // Create modal
+      const modal = document.createElement('div');
+      modal.className = 'payment-gateway-modal';
+      modal.innerHTML = `
+        <div class="payment-gateway-overlay"></div>
+        <div class="payment-gateway-content">
+          <div class="payment-gateway-header">
+            <h3>Processing Payment</h3>
+          </div>
+          <div class="payment-gateway-body">
+            <div class="payment-method-display">
+              <div class="payment-icon-large">${paymentMethod === 'gpay' ? '📱' :
+          paymentMethod === 'netbanking' ? '🏦' : '💳'
+        }</div>
+              <h4>${paymentMethod === 'gpay' ? 'Google Pay' :
+          paymentMethod === 'netbanking' ? 'Net Banking' : 'Card Payment'
+        }</h4>
+              <p class="payment-detail-text">${paymentDetails}</p>
+            </div>
+            <div class="payment-processing">
+              <div class="payment-spinner"></div>
+              <p id="payment-status">Connecting to payment gateway...</p>
+            </div>
+            <div class="payment-amount">
+              <span>Amount to pay:</span>
+              <strong>${document.getElementById('total').textContent}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+
+      // Simulate payment processing with stock validation
+      let step = 0;
+      const steps = [
+        'Connecting to payment gateway...',
+        'Verifying payment details...',
+        'Checking product availability...',
+        'Processing payment...',
+        'Confirming transaction...'
+      ];
+
+      const statusEl = document.getElementById('payment-status');
+      const interval = setInterval(() => {
+        if (step < steps.length) {
+          statusEl.textContent = steps[step];
+          step++;
+        }
+      }, 800);
+
+      // Check stock availability after 3 seconds
+      setTimeout(async () => {
+        clearInterval(interval);
+
+        try {
+          // Import getProducts to check current stock
+          const { getProducts } = await import('./js/seller-products.js');
+          const allProducts = await getProducts();
+
+          // Check if all cart items have sufficient stock
+          let hasStock = true;
+          let outOfStockItem = null;
+
+          for (const cartItem of cart) {
+            const product = allProducts.find(p => p.id === cartItem.id);
+            if (!product || product.stock < cartItem.quantity) {
+              hasStock = false;
+              outOfStockItem = cartItem.name;
+              break;
+            }
+          }
+
+          if (hasStock) {
+            // Success - stock available
+            statusEl.textContent = '✓ Payment successful!';
+            statusEl.style.color = 'var(--success)';
+            document.querySelector('.payment-spinner').style.display = 'none';
+
+            setTimeout(() => {
+              document.body.removeChild(modal);
+              document.body.style.overflow = 'auto';
+              onSuccess();
+            }, 1500);
+          } else {
+            // Failure - out of stock
+            statusEl.textContent = `✗ Payment failed: ${outOfStockItem} is out of stock`;
+            statusEl.style.color = 'var(--error)';
+            document.querySelector('.payment-spinner').style.display = 'none';
+
+            setTimeout(() => {
+              document.body.removeChild(modal);
+              document.body.style.overflow = 'auto';
+              showNotification(`Cannot complete order: ${outOfStockItem} is out of stock. Please update your cart.`, 'error');
+              document.querySelector('button[type="submit"]').disabled = false;
+              document.querySelector('button[type="submit"]').textContent = 'Place Order';
+            }, 2500);
+          }
+        } catch (error) {
+          // Error checking stock
+          statusEl.textContent = '✗ Payment failed. Please try again.';
+          statusEl.style.color = 'var(--error)';
+          document.querySelector('.payment-spinner').style.display = 'none';
+
+          setTimeout(() => {
+            document.body.removeChild(modal);
+            document.body.style.overflow = 'auto';
+            showNotification('Error processing payment. Please try again.', 'error');
+            document.querySelector('button[type="submit"]').disabled = false;
+            document.querySelector('button[type="submit"]').textContent = 'Place Order';
+          }, 2000);
+        }
+      }, 4000); // Wait 4 seconds for realistic payment processing
+    }
+
+    // Handle form submission
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Get selected payment method
+      const selectedPaymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+      if (!selectedPaymentMethod) {
+        showNotification('Please select a payment method', 'error');
+        return;
+      }
+
+      const paymentMethod = selectedPaymentMethod.value;
+      let paymentDetails = '';
+
+      // Validate payment details based on method
+      if (paymentMethod === 'gpay') {
+        const upiId = document.getElementById('upiId').value;
+        if (!upiId) {
+          showNotification('Please enter UPI ID', 'error');
+          return;
+        }
+        paymentDetails = `UPI: ${upiId}`;
+      } else if (paymentMethod === 'netbanking') {
+        const bankName = document.getElementById('bankName').value;
+        if (!bankName) {
+          showNotification('Please select a bank', 'error');
+          return;
+        }
+        paymentDetails = `Bank: ${document.getElementById('bankName').options[document.getElementById('bankName').selectedIndex].text}`;
+      } else if (paymentMethod === 'card') {
+        const cardNumber = document.getElementById('cardNumber').value;
+        const cardName = document.getElementById('cardName').value;
+        const expiry = document.getElementById('expiry').value;
+        const cvc = document.getElementById('cvc').value;
+
+        if (!cardNumber || !cardName || !expiry || !cvc) {
+          showNotification('Please fill all card details', 'error');
+          return;
+        }
+        paymentDetails = `Card: **** **** **** ${cardNumber.slice(-4)}`;
+      }
+
+      const formData = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        zip: document.getElementById('zip').value,
+        paymentMethod: paymentMethod,
+        paymentDetails: paymentDetails
+      };
+
+      // Basic validation - replace validateForm
+      if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone ||
+        !formData.address || !formData.city || !formData.state || !formData.zip) {
+        showNotification('Please fill all required shipping fields', 'error');
+        return;
+      }
+
+      const submitBtn = document.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+
+      // Show payment gateway
+      showPaymentGateway(paymentMethod, paymentDetails, async () => {
+        try {
+          // Save address if checkbox is checked
+          const shouldSaveAddress = document.getElementById('save-address').checked;
+          const setAsDefault = document.getElementById('set-default').checked;
+
+          if (shouldSaveAddress) {
+            const addressData = {
+              firstName: formData.firstName,
+              lastName: formData.lastName,
+              phone: formData.phone,
+              address: formData.address,
+              city: formData.city,
+              state: formData.state,
+              zip: formData.zip,
+              isDefault: setAsDefault
+            };
+            await saveAddress(addressData);
+          }
+
+          const orderId = await createOrder(formData);
+
+          // Show success animation instead of notification
+          showSuccessAnimation(orderId);
+        } catch (error) {
+          showNotification(error.message, 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Place Order';
+        }
+      });
+    });
+
+    // Success Animation Modal
+    function showSuccessAnimation(orderId) {
+      const modal = document.createElement('div');
+      modal.className = 'success-modal';
+      modal.innerHTML = `
+        <div class="success-overlay"></div>
+        <div class="success-content">
+          <div class="success-animation">
+            <div class="success-circle">
+              <div class="success-checkmark">
+                <svg class="checkmark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                  <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                  <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+              </div>
+            </div>
+            <div class="success-sparkles">
+              <div class="sparkle sparkle-1">✨</div>
+              <div class="sparkle sparkle-2">⭐</div>
+              <div class="sparkle sparkle-3">💫</div>
+              <div class="sparkle sparkle-4">✨</div>
+              <div class="sparkle sparkle-5">⭐</div>
+            </div>
+          </div>
+          <h2 class="success-title">Order Placed!</h2>
+          <p class="success-message">Your order has been successfully placed</p>
+          <p class="success-order-id">Order ID: #${orderId.slice(0, 8).toUpperCase()}</p>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+      document.body.style.overflow = 'hidden';
+
+      // Redirect after animation
+      setTimeout(() => {
+        window.location.href = `orders.html?orderId=${orderId}`;
+      }, 3000);
+    }
+
+    // Theme toggle
+    const toggle = document.getElementById("themeToggle");
+    toggle.onclick = () => {
+      document.body.classList.toggle("dark");
+      toggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    };
+
+    // Update cart count badge
+    function updateCartCount() {
+      const cart = getCart();
+      const cartCount = document.getElementById('cart-count');
+      if (cartCount) {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCount.textContent = totalItems;
+        cartCount.style.display = totalItems > 0 ? 'flex' : 'none';
+      }
+    }
+    updateCartCount();
+  </script>
+</body>
+
+</html>

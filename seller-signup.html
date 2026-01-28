@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Sign Up - E-Bazaar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-logo">
+            <img src="assets/logo.png" alt="E-Bazaar Logo">
+        </div>
+
+        <p class="auth-welcome">Create your seller account to start selling</p>
+
+        <div class="auth-box">
+            <h2>Seller Registration</h2>
+            <p class="auth-subtitle">Join our marketplace as a seller</p>
+
+            <form id="seller-signup-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="seller@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="At least 6 characters">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required
+                        placeholder="Confirm your password">
+                </div>
+
+                <div class="form-group">
+                    <label for="business-name">Business Name (Optional)</label>
+                    <input type="text" id="business-name" name="business-name" placeholder="Your business name">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Create Seller Account</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have a seller account? <a href="seller-login.html">Login here</a></p>
+                <p>Customer? <a href="signup.html">Sign up as customer</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { signupAsSeller } from './js/auth.js';
+        import { showNotification, validateEmail } from './js/ui.js';
+        import './js/theme.js';
+
+        const form = document.getElementById('seller-signup-form');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const businessName = document.getElementById('business-name').value.trim();
+
+            // Validation
+            if (!validateEmail(email)) {
+                showNotification('Please enter a valid email', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showNotification('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+
+            try {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Creating seller account...';
+
+                await signupAsSeller(email, password, businessName);
+                showNotification('Seller account created successfully!', 'success');
+
+                setTimeout(() => {
+                    window.location.href = 'seller-dashboard.html';
+                }, 1500);
+            } catch (error) {
+                showNotification(error.message, 'error');
+                form.querySelector('button[type="submit"]').disabled = false;
+                form.querySelector('button[type="submit"]').textContent = 'Create Seller Account';
+            }
+        });
+    </script>
+</body>
+
+</html>
